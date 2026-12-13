@@ -1,0 +1,42 @@
+name: Kraken Perpetual Scanner
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get scanner code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Restore alert history
+        uses: actions/cache/restore@v4
+        with:
+          path: alert_state.json
+          key: kraken-alert-${{ github.run_id }}
+          restore-keys: |
+            kraken-alert-
+
+      - name: Run scanner
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python kraken_alert.py
+
+      - name: Save alert history
+        uses: actions/cache/save@v4
+        with:
+          path: alert_state.json
+          key: kraken-alert-${{ github.run_id }}
