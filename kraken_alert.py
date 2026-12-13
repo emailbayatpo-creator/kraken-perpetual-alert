@@ -81,5 +81,4 @@ def main():
 
 
 if __name__ == "__main__":
-    send_telegram("✅ TEST KRAKEN : les alertes Telegram fonctionnent !")
     main()
